@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hsn-precios"
+version = "0.1.0"
+description = "SQLite price history and a Telegram subscription bot for HSNstore"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["matplotlib==3.10.8", "pillow==13.0.0"]
+
+[project.scripts]
+hsn-precios = "motor:cli"
+hsn-bot = "bot:cli"
+hsn-compras = "compras:cli"
+hsn-respaldo = "respaldo:cli"
+
+[tool.setuptools]
+py-modules = ["bot", "compras", "comun", "graficas", "motor", "respaldo"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-socket==0.8.1"]
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket"
+testpaths = ["tests"]

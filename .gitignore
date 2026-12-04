@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage*
+.tmp/
+qa-evidence/
+.venv/
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+config.toml
+dist/
+build/
+*.egg-info/

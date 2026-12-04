@@ -1,0 +1,10 @@
+# Copy to ${XDG_CONFIG_HOME:-~/.config}/hsn-precios/config.toml.
+# Environment variables override the file.
+# HSN_DATOS = "~/.local/share/hsn-precios"    # default: ${XDG_DATA_HOME:-~/.local/share}/hsn-precios
+# HSN_ESTADO = "~/.local/state/hsn-precios"   # default: ${XDG_STATE_HOME:-~/.local/state}/hsn-precios
+HSN_OWNER_CHAT = ""      # Set to the operator's private Telegram chat ID to show their purchase history.
+HSN_BACKUP_MOUNT = ""    # Set to the mount point of a backup volume to enable backups.
+HSN_BROWSER_SESSION = "hsn-compras"
+HSN_CDP_PORT = "9222"
+
+# Supply HSN_BOT_TOKEN through the process environment.
