@@ -15,7 +15,7 @@ if [ ! -x "$py" ]; then
 fi
 . "$repo/fallo.sh"
 
-salida=$("$py" "$repo/motor.py" 2>&1)
+salida=$("$py" -u "$repo/motor.py" 2>&1)
 estado=$?
 
 case "$salida" in
