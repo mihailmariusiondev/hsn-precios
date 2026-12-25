@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Follow taps explain the 50-product limit, the bot answers while the price database is missing, and a failed capture reports its last error line.
+
 - Package the catalogue, bot, purchase import and backup commands.
 - Read local configuration from XDG and the environment. Purchase history
   requires a configured private chat ID.

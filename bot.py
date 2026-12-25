@@ -1209,10 +1209,10 @@ def handle_callback(token: str, query: dict) -> None:
             else:
                 unfollow(chat, bits[1])
                 note = "🔕 Dejado de seguir."
+            send(token, chat, chat_type, note)  # first: the edit fails when the keyboard stays the same
             pace(chat, chat_type)
             api(token, "editMessageReplyMarkup", {"chat_id": chat, "message_id": mid,
                                                   "reply_markup": follow_keyboard(chat, bits[1])}, timeout=15)
-            send(token, chat, chat_type, note)
             return
         if bits[0] == "o" and len(bits) == 2 and sku_ok:
             private = chat_type == "private"  # in groups plain text is ignored: buttons only
@@ -1342,7 +1342,6 @@ def main() -> int:
         return 3
     while not STOP.is_set():
         try:
-            maybe_digest(token)
             updates = api(token, "getUpdates", {"timeout": 30, "limit": 50,
                                                   "allowed_updates": ["message", "callback_query"],
                                                   **({"offset": offset} if offset is not None else {})}, timeout=40)
@@ -1362,6 +1361,7 @@ def main() -> int:
                 # Plain text is a search only in private chats; in groups the bot answers commands alone.
                 if chat is not None and text and (text.startswith("/") or chat_type == "private"):
                     command(token, chat, chat_type, text)
+            maybe_digest(token)  # last: without a price database the messages still get an answer
         except (urllib.error.URLError, TimeoutError, RuntimeError, sqlite3.Error) as e:
             # No updates, chat identifiers or credentials in logs.
             print(f"Telegram bot temporal error: {type(e).__name__}; retry in 5s", file=sys.stderr)

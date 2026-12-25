@@ -26,6 +26,13 @@ def test_catalogue_and_bot_regressions(tmp_path):
     assert "TODO OK" in result.stdout
 
 
+def test_failed_capture_says_why_and_not_only_traceback(tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/precios.sqlite").write_text("not a database " * 100)
+    result = subprocess.run(["bash", ROOT / "avisar.sh"], env={**os.environ, "HSN_PYTHON": sys.executable}, cwd=ROOT, timeout=30, capture_output=True, text=True)
+    assert result.returncode and "DatabaseError" in result.stderr and "Traceback" not in result.stderr, result.stderr
+
+
 def test_settings_are_external_and_environment_wins(monkeypatch, tmp_path):
     import comun
 

@@ -36,7 +36,7 @@ fi
 
 [ "$estado" -eq 0 ] && exit 0
 
-motivo=$(printf '%s\n' "$salida" | head -n 1 | cut -c1-180)
+motivo=$(printf '%s\n' "$salida" | tail -n 1 | cut -c1-180)
 reportar_fallo "HSN precios: fallo del monitor" "$motivo" || true
 
 exit "$estado"

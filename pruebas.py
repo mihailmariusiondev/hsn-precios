@@ -330,7 +330,7 @@ with bot.subs_db() as s:
     s.execute("INSERT OR REPLACE INTO estado (clave, valor) VALUES ('resumen:77', '2026-10-15')")
 
 
-_send_real = bot.send
+_send_real, _wait_real = bot.send, bot.interruptible_wait
 
 
 def ahora_403(*a, **k):
@@ -414,6 +414,23 @@ bot.send = _send_real
 
 # 9b) base ilegible: el callback y el comando avisan, y al volver la base todo sigue sin reiniciar
 c.BASE = base_real.with_name("no-existe.sqlite")
+
+
+def api_sin_base(token, method, data, timeout=40, photo=None):
+    if method != "getUpdates":
+        enviados.append((method, data))
+        return {}
+    return [{"update_id": 1, "message": {"text": "/start", "chat": {"id": 42, "type": "private"}}}]
+
+
+enviados.clear()
+bot.api = api_sin_base
+bot.interruptible_wait = lambda seconds: bot.STOP.set()  # the wait after the first error ends the loop
+bot.main()
+comprobar(enviados[-1][0] == "sendMessage" and "no puedo" in enviados[-1][1]["text"], "main() contesta aunque falte la base de precios")
+bot.STOP.clear()
+bot.interruptible_wait = _wait_real
+bot.api = lambda token, method, data, timeout=40, photo=None: enviados.append((method, data)) or {}
 for dato in ("s|X", "g|X|30"):
     enviados.clear()
     bot.callback("t", {"id": "1", "data": dato, "message": {"chat": {"id": 42, "type": "private"}, "message_id": 1}})
@@ -1112,6 +1129,22 @@ bot.api = api_viejo
 enviados.clear()
 bot.callback("t", {"id": "1", "data": "s|RET", "message": {"chat": {"id": 110, "type": "private"}, "message_id": 1}})
 comprobar(any(m in ("sendMessage", "sendPhoto") for m, _ in enviados), "3: toque viejo (400 al contestar): la acción se ejecuta")
+bot.api = BOT_API
+
+# 3b) 🔔 en un chat lleno: el teclado no cambia (Telegram contesta 400) y la explicación llega igual
+def api_igual(token, method, data, timeout=40, photo=None):
+    if method == "editMessageReplyMarkup":
+        raise bot.TelegramError(400, method)
+    enviados.append((method, data))
+    return {}
+
+
+with bot.subs_db() as s_:
+    s_.executemany("INSERT INTO suscripciones VALUES (150, ?, 'x')", [(f"L{n_}",) for n_ in range(bot.MAX_SUBS)])
+bot.api = api_igual
+enviados.clear()
+bot.callback("t", {"id": "1", "data": "f|RET", "message": {"chat": {"id": 150, "type": "private"}, "message_id": 1}})
+comprobar(any("Ya sigues" in d.get("text", "") for _, d in enviados), "3b: el tope de productos se explica aunque el teclado no cambie")
 bot.api = BOT_API
 
 # 4) el aviso 🎯 pendiente
