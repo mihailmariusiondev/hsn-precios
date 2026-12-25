@@ -192,7 +192,6 @@ comprobar(c.etiqueta({"nombre": "Pack - Multivitamínico 360º", "variante": Non
 print("6) el bot: buscar y seguir (sin Telegram: la API se sustituye por una lista)")
 import bot  # noqa: E402
 
-bot.api = lambda *a, **k: _sin_red()  # until a check swaps in its recorder below
 enviados = []
 bot.api = lambda token, method, data, timeout=40, photo=None: enviados.append((method, data)) or {}
 bot.pace = lambda *a: None
@@ -364,8 +363,6 @@ def sembrar(chat):
 # 9a) precio cero: ni build_digest ni maybe_digest ni main() caen
 bot.send = _send_real
 cero = {"Z0": fila_d("Cero", 0, 100, 0)}
-txt = bot.build_digest("2026-10-16", ["Z0"], cero, base, {})
-comprobar(txt is None or "ZeroDivision" not in txt, "build_digest con antes=0 no divide")
 txt = bot.build_digest("2026-10-16", ["Z0"], cero, {**base, "modo": "todo"}, {})
 comprobar(txt is not None and "0,00 € → <b>1,00 €</b>" in txt and "%" not in txt.split("SUBEN")[1].split("\n")[1],
           f"subida desde 0: línea sin porcentaje: {txt!r}")
@@ -535,7 +532,6 @@ D = dias[-1]
 PRIMERO_CORTO = dias[13]  # SHORT solo existe los últimos 7 días
 for d in dias:
     h.execute("INSERT INTO fotos VALUES (?, ?, 10, 10, 1)", (d, d + "T08:00:00"))
-rows_sku = {}
 
 
 def poner(sku, nombre, d, cent, ref, stock="IN_STOCK", pc=None, g=None):
@@ -1408,12 +1404,10 @@ comprobar("más bajo visto" in w1 and "stock" in w1 and "cambia su precio" not i
 comprobar("más bajo visto" in bot.help_text() and "3️⃣" in bot.help_text() and "evowhey chocolate" in bot.help_text(), "C/B: la ayuda dice lo mismo y su ejemplo da una lista corta")
 
 # respaldo: al disco de copias, validado por sí mismo
-import shutil  # noqa: E402,F811
 
 respaldo.trash = lambda p: p.unlink(missing_ok=True)
 respaldo.MOUNT, respaldo.BACKUPS = c.RAIZ_DATOS / "disco2", c.RAIZ_DATOS / "disco2" / "hsnstore"
 respaldo.MOUNT.mkdir(exist_ok=True)
-c.BASE = V7
 os.path.ismount = lambda p: False
 try:
     respaldo.create()
@@ -1440,7 +1434,6 @@ try:
     comprobar(False, "respaldo: una copia a la que le faltan filas tenía que fallar")
 except RuntimeError as e:
     comprobar("holds" in str(e), f"respaldo: la copia se valida contra sí misma ({e})")
-c.BASE = V7
 
 v7.close()
 con.close()

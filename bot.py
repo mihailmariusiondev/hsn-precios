@@ -432,9 +432,6 @@ def card_keyboard(chat: int | str, sku: str) -> dict:
          {"text": "🎯 Avísame si baja", "callback_data": f"o|{sku}"}], *web, second, *mine]}
 
 
-follow_keyboard = card_keyboard
-
-
 def get_target(chat: int | str, sku: str) -> int | None:
     with subs_db() as s:
         row = s.execute("SELECT centimos FROM objetivos WHERE chat=? AND sku=?", (chat, sku)).fetchone()
@@ -1212,7 +1209,7 @@ def handle_callback(token: str, query: dict) -> None:
             send(token, chat, chat_type, note)  # first: the edit fails when the keyboard stays the same
             pace(chat, chat_type)
             api(token, "editMessageReplyMarkup", {"chat_id": chat, "message_id": mid,
-                                                  "reply_markup": follow_keyboard(chat, bits[1])}, timeout=15)
+                                                  "reply_markup": card_keyboard(chat, bits[1])}, timeout=15)
             return
         if bits[0] == "o" and len(bits) == 2 and sku_ok:
             private = chat_type == "private"  # in groups plain text is ignored: buttons only
@@ -1285,9 +1282,7 @@ def handle_callback(token: str, query: dict) -> None:
         if bits[0] == "a" and len(bits) == 3 and bits[1] in ("m", "p"):
             key = {"m": "modo", "p": "pausa"}[bits[1]]
             value: str | int = bits[2] if key == "modo" else int(bits[2])
-            if not set_setting(chat, key, value):
-                value = None
-            else:
+            if set_setting(chat, key, value):
                 text, keyboard = settings_page(chat)
                 pace(chat, chat_type)
                 try:
