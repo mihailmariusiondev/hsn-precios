@@ -1237,7 +1237,8 @@ def handle_callback(token: str, query: dict) -> None:
             pace(chat, chat_type)
             api(token, "editMessageReplyMarkup", {"chat_id": chat, "message_id": mid, "reply_markup": {"inline_keyboard": []}},
                 timeout=15)
-            send(token, chat, chat_type, "👌 Sin aviso de precio.")
+            kept = get_target(chat, bits[1])  # cancelling the menu never removes a target
+            send(token, chat, chat_type, f"👌 Se queda tu aviso de {c.euros(kept)}." if kept else "👌 Sin aviso de precio.")
             return
         if bits[0] == "p" and len(bits) == 2 and sku_ok:
             send(token, chat, chat_type, *variants_page(bits[1]))

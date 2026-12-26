@@ -104,3 +104,27 @@ def test_default_directories_follow_xdg(tmp_path):
     code = "import comun; print(comun.RAIZ_DATOS, comun.RAIZ_ESTADO)"
     result = subprocess.run([sys.executable, "-c", code], env=env, cwd=ROOT, capture_output=True, text=True)
     assert result.stdout.split() == [str(tmp_path / "d" / "hsn-precios"), str(tmp_path / "s" / "hsn-precios")], result.stderr
+
+
+def test_a_failed_copy_leaves_its_reason_on_stderr(tmp_path):
+    stub = tmp_path / "python"  # the capture works, the copy fails and says why
+    stub.write_text('#!/bin/sh\ncase "$*" in *respaldo.py) echo "/mnt/x is not a mounted filesystem" >&2; exit 1;; esac\n')
+    stub.chmod(0o755)
+    result = subprocess.run(["bash", ROOT / "avisar.sh"], env={**os.environ, "HSN_PYTHON": str(stub)}, cwd=ROOT, timeout=30, capture_output=True, text=True)
+    assert result.returncode and "not a mounted filesystem" in result.stderr, result.stderr
+
+
+def test_cancelling_the_target_menu_says_the_target_stays(monkeypatch):
+    import bot
+
+    said = []
+    monkeypatch.setattr(bot, "send", lambda token, chat, chat_type, text, *a, **k: said.append(text))
+    monkeypatch.setattr(bot, "api", lambda *a, **k: {})
+    monkeypatch.setattr(bot, "pace", lambda *a: None)
+    with bot.subs_db() as s:
+        s.execute("INSERT OR REPLACE INTO objetivos (chat, sku, centimos) VALUES (5, 'ABC', 2000)")
+    press = {"id": "1", "data": "x|ABC", "message": {"message_id": 7, "chat": {"id": 5, "type": "private"}}}
+    bot.handle_callback("token", press)
+    with bot.subs_db() as s:
+        assert s.execute("SELECT centimos FROM objetivos WHERE chat=5").fetchone()[0] == 2000
+    assert said and "Se queda tu aviso de 20" in said[-1], said

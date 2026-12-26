@@ -20,7 +20,7 @@ estado=$?
 
 case "$salida" in
     *"ya hay foto"*)
-        if "$py" "$repo/respaldo.py" >/dev/null 2>&1; then exit 0; fi
+        if "$py" "$repo/respaldo.py" >/dev/null; then exit 0; fi
         estado=1
         salida="La foto ya existía, pero falló su copia local. Ejecuta respaldo.py y revisa el journal."
         ;;
@@ -28,7 +28,7 @@ case "$salida" in
 esac
 
 if [ "$estado" -eq 0 ]; then
-    if ! "$py" "$repo/respaldo.py" >/dev/null 2>&1; then
+    if ! "$py" "$repo/respaldo.py" >/dev/null; then
         estado=1
         salida="La foto quedó guardada, pero falló su copia local. Ejecuta respaldo.py y revisa el journal."
     fi

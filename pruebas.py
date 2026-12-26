@@ -481,7 +481,7 @@ with bot.subs_db() as s:
         s.execute(f"DELETE FROM {t} WHERE chat IN (78, 79)")
 
 print("10) v3: lo que dice HSN, la ficha honesta, /hoy, ayuda, huecos en la gráfica, respaldo")
-from datetime import date, timedelta  # noqa: E402
+from datetime import date, datetime, timedelta  # noqa: E402
 
 # 10a) motor: cantidad neta estructurada y porcentaje de HSN
 at = lambda *etq: [{"label": e, "code": cd} for cd, e in etq]  # noqa: E731
@@ -1228,7 +1228,8 @@ graficas.diario = real_diario
 textos = []
 real_png = graficas._png
 graficas._png = lambda fig: textos.append([t_.get_text() for t_ in fig.axes[0].texts]) or real_png(fig)
-hoy_s, ayer_s, viejo_s = date.today().isoformat(), (date.today() - timedelta(days=1)).isoformat(), "2026-09-04"
+hoy_m = datetime.now(c.MADRID).date()  # the chart calls "hoy" what is today in Madrid, whatever the machine's zone
+hoy_s, ayer_s, viejo_s = hoy_m.isoformat(), (hoy_m - timedelta(days=1)).isoformat(), "2026-09-04"
 graficas.diario("x", [{"fecha": ayer_s, "centimos": 700, "tachado_centimos": None, "stock": "IN_STOCK", "percent_off": None},
                       {"fecha": hoy_s, "centimos": 600, "tachado_centimos": None, "stock": "IN_STOCK", "percent_off": None}], "P")
 graficas.diario("x", [{"fecha": "2026-09-03", "centimos": 700, "tachado_centimos": None, "stock": "IN_STOCK", "percent_off": None},
